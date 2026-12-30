@@ -42,6 +42,7 @@ class Lexer {
         if (curr >= source.length())
             return new Token(TokenType.EOF, "", line, null);
 
+        int commentDepth = 0;
         while (curr < source.length()) {
             char c = source.charAt(curr++);
             switch (c) {
@@ -75,6 +76,26 @@ class Lexer {
                             curr++;
                         break;
                     }
+                    if (match('*')) {
+                        commentDepth++;
+                        while (curr < source.length() && commentDepth > 0) {
+                            if (peek() == '*' && peek(1) == '/') {
+                                commentDepth--;
+                                curr += 2;
+                            }
+                            else if (peek() == '/' && peek(1) == '*') {
+                                commentDepth++;
+                                curr += 2;
+                            }
+                            else
+                                curr++;
+                        }
+                        if (commentDepth != 0) {
+                            Lox.error(line, "Unterminated comment");
+                            return null;
+                        }
+                        break;
+                    }
                     return new Token(TokenType.SLASH, "/", line, null);
                 case '=':
                     return match('=') ? new Token(TokenType.DEQUAL, "==", line, null) : new Token(TokenType.EQUAL, "=", line, null);
@@ -94,17 +115,22 @@ class Lexer {
                         return num();
                     else if (isAlpha(c))
                         return id();
-                    Lox.error(line, "Unexpected token");
+                    Lox.error(line, "Unexpected character");
                     return null;
             }
         }
 
-        return new Token(TokenType.EOF, "", line, null);
+        return null;
     }
 
     public List<Token> dumpTokens() {
-        while (curr < source.length())
-            tokens.add(nextToken());
+        while (curr < source.length()) {
+            Token t = nextToken();
+            if (t != null)
+                tokens.add(t);
+        }
+
+        tokens.add(new Token(TokenType.EOF, "", line, null));
 
         return tokens;
     }
