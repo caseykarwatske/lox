@@ -1,8 +1,8 @@
 class Token {
-    final private TokenType type;
-    final private String lexeme;
-    final private int line;
-    final private Object lit;
+    final TokenType type;
+    final String lexeme;
+    final int line;
+    final Object lit;
 
     public Token(TokenType type, String lexeme, int line, Object lit) {
         this.type = type;
