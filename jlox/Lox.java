@@ -46,9 +46,14 @@ public class Lox {
     private static void run(String source) {
         Lexer lex = new Lexer(source);
 
-        for (Token t : lex.dumpTokens()) {
-            System.out.println(t);
-        }
+        Parser parser = new Parser(lex.dumpTokens());
+        Expr expr = parser.parse();
+
+        if (hadError)
+            return;
+        
+        AstPrinter printer = new AstPrinter();
+        System.out.println(printer.print(expr));
     }
 
     private static void report(int line, String where, String message) {
@@ -58,5 +63,9 @@ public class Lox {
 
     static void error(int line, String message) {
         report(line, "", message);
+    }
+
+    static void error(Token token, String message) {
+        report(token.line, token.type == TokenType.EOF ? String.format("at token %s", token.lexeme) : "at EOF", message);
     }
 }

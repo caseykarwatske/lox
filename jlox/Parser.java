@@ -8,6 +8,14 @@ class Parser {
         this.tokens = tokens;
     }
 
+    public Expr parse() {
+        try {
+            return expr();
+        } catch (ParseException e) {
+            return null;
+        }
+    }
+
     private Expr expr() {
         return equality();
     }
@@ -84,14 +92,38 @@ class Parser {
             return new Expr.Literal(previous().lit);
         if (match(TokenType.LPAREN)) {
             Expr expr = expr();
-            curr++;
+            consume(TokenType.RPAREN, "Expected ')'");
             return new Expr.Grouping(expr);
         }
 
-        return null;
+        throw error(peek(), "Expected expression");
+    }
+
+    private Token peek() {
+        if (curr >= tokens.size())
+            return null;
+        return tokens.get(curr);
+    }
+
+    private boolean check(TokenType type) {
+        if (curr >= tokens.size())
+            return false;
+        return tokens.get(curr).type == type;
+    }
+
+    private Token consume(TokenType type, String message) {
+        if (check(type)) {
+            curr++;
+            return previous();
+        }
+
+        throw error(peek(), message);
     }
 
     private boolean match(TokenType... types) {
+        if (curr >= tokens.size())
+            return false;
+
         Token currToken = tokens.get(curr);
 
         for (TokenType t : types) {
@@ -109,4 +141,36 @@ class Parser {
             return null;
         return tokens.get(curr - 1);
     }
+
+    private void synchronize() {
+        curr++;
+
+        while (curr < tokens.size()) {
+            if (previous().type == TokenType.SEMI)
+                return;
+
+            switch (peek().type) {
+                case TokenType.VAR:
+                case TokenType.FUN:
+                case TokenType.CLASS:
+                case TokenType.IF:
+                case TokenType.FOR:
+                case TokenType.WHILE:
+                case TokenType.PRINT:
+                case TokenType.RETURN:
+                    return;
+                default:
+                    break;
+            }
+
+            curr++;
+        }
+    }
+
+    private ParseException error(Token token, String message) {
+        Lox.error(token.line, message);
+        return new ParseException();
+    }
+
+    private static class ParseException extends RuntimeException {}
 }

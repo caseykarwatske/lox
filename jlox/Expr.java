@@ -1,17 +1,5 @@
 abstract class Expr {
-	abstract void accept(ExprVisitor visitor);
-
-	static class Literal extends Expr {
-		final Object lit;
-
-		public Literal(Object lit) {
-			this.lit = lit;
-		}
-
-		void accept(ExprVisitor visitor) {
-			visitor.visitLiteral(this);
-		}
-	}
+	abstract <T> T accept(ExprVisitor<T> visitor);
 
 	static class Binary extends Expr {
 		final Expr left;
@@ -24,8 +12,8 @@ abstract class Expr {
 			this.op = op;
 		}
 
-		void accept(ExprVisitor visitor) {
-			visitor.visitBinary(this);
+		<T> T accept(ExprVisitor<T> visitor) {
+			return visitor.visitBinary(this);
 		}
 	}
 
@@ -36,8 +24,20 @@ abstract class Expr {
 			this.expr = expr;
 		}
 
-		void accept(ExprVisitor visitor) {
-			visitor.visitGrouping(this);
+		<T> T accept(ExprVisitor<T> visitor) {
+			return visitor.visitGrouping(this);
+		}
+	}
+
+	static class Literal extends Expr {
+		final Object lit;
+
+		public Literal(Object lit) {
+			this.lit = lit;
+		}
+
+		<T> T accept(ExprVisitor<T> visitor) {
+			return visitor.visitLiteral(this);
 		}
 	}
 
@@ -50,15 +50,15 @@ abstract class Expr {
 			this.op = op;
 		}
 
-		void accept(ExprVisitor visitor) {
-			visitor.visitUnary(this);
+		<T> T accept(ExprVisitor<T> visitor) {
+			return visitor.visitUnary(this);
 		}
 	}
 
 	interface ExprVisitor<T> {
-		T visitLiteral(Literal literal);
 		T visitBinary(Binary binary);
 		T visitGrouping(Grouping grouping);
+		T visitLiteral(Literal literal);
 		T visitUnary(Unary unary);
 	}
 }

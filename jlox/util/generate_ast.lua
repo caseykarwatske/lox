@@ -19,7 +19,7 @@ local outfile = assert(io.open(arg[3], "w"))
 function generate_classes()
   code = ("abstract class %s {\n"):format(baseClassName) 
 
-  code = code .. ("\tabstract void accept(%sVisitor visitor);\n\n"):format(baseClassName)
+  code = code .. ("\tabstract <T> T accept(%sVisitor<T> visitor);\n\n"):format(baseClassName)
 
   for className, classAttributes in pairs(infile) do
     -- Begin class definition
@@ -52,8 +52,8 @@ function generate_classes()
     code = code .. "\t\t}\n"
 
     -- Generate accept method
-    code = code .. ("\n\t\tvoid accept(%sVisitor visitor) {"):format(baseClassName)
-    code = code .. ("\n\t\t\tvisitor.visit%s(this);"):format(className)
+    code = code .. ("\n\t\t<T> T accept(%sVisitor<T> visitor) {"):format(baseClassName)
+    code = code .. ("\n\t\t\treturn visitor.visit%s(this);"):format(className)
     code = code .. ("\n\t\t}\n")
 
     code = code .. "\t}\n\n"

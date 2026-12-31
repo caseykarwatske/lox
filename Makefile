@@ -1,3 +1,5 @@
+JFILES := jlox/Lox.java jlox/TokenType.java jlox/Token.java jlox/Lexer.java jlox/Parser.java jlox/Expr.java jlox/AstPrinter.java
+
 .PHONY: jlox
-jlox: jlox/Lox.java jlox/TokenType.java jlox/Token.java jlox/Lexer.java
-	javac -d build jlox/Lox.java jlox/TokenType.java jlox/Token.java jlox/Lexer.java
+jlox: $(JFILES)
+	javac -d build $(JFILES)

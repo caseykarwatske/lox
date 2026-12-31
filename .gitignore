@@ -1,2 +1,3 @@
 build
 jlox/util/*.java
+*.ignore.*
