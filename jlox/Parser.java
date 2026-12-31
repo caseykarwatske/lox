@@ -1,4 +1,5 @@
 import java.util.List;
+import java.util.ArrayList;
 
 class Parser {
     private final List<Token> tokens;
@@ -8,12 +9,39 @@ class Parser {
         this.tokens = tokens;
     }
 
-    public Expr parse() {
+    public List<Stmt> parse() {
         try {
-            return expr();
+            return program();
         } catch (ParseException e) {
             return null;
         }
+    }
+
+    private List<Stmt> program() {
+        List<Stmt> stmts = new ArrayList<>();
+
+        while (peek().type != TokenType.EOF)
+            stmts.add(stmt());
+
+        return stmts; 
+    }
+
+    private Stmt stmt() {
+        if (match(TokenType.PRINT))
+            return printStmt();
+        return expressionStmt();
+    }
+
+    private Stmt printStmt() {
+        Expr expr = expr();
+        consume(TokenType.SEMI, "Expected ';' after statement");
+        return new Stmt.Print(expr);
+    }
+
+    private Stmt expressionStmt() {
+        Expr expr = expr();
+        consume(TokenType.SEMI, "Expected ';' after statement");
+        return new Stmt.Expression(expr);
     }
 
     private Expr expr() {
@@ -35,7 +63,7 @@ class Parser {
     private Expr comparison() {
         Expr expr = term();
 
-        while (match(TokenType.GREATER, TokenType.LESS, TokenType.GREATER_EQUAL, TokenType. LESS_EQUAL)) {
+        while (match(TokenType.GREATER, TokenType.LESS, TokenType.GREATER_EQUAL, TokenType.LESS_EQUAL)) {
             Token op = previous();
             Expr right = term();
             expr = new Expr.Binary(expr, right, op);

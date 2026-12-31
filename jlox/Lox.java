@@ -55,12 +55,12 @@ public class Lox {
         Lexer lex = new Lexer(source);
 
         Parser parser = new Parser(lex.dumpTokens());
-        Expr expr = parser.parse();
+        List<Stmt> program = parser.parse();
 
         if (hadError)
             return;
 
-        interpreter.interpret(expr);
+        interpreter.interpret(program);
     }
 
     private static void report(int line, String where, String message) {

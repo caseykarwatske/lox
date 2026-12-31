@@ -1,11 +1,31 @@
-class Interpreter implements Expr.ExprVisitor<Object> {
-    public void interpret(Expr expr) {
-        try {
-            Object value = evaluate(expr);
-            System.out.println(asString(value));
-        } catch (RuntimeError e) {
-            Lox.runtimeError(e);
+import java.util.List;
+
+class Interpreter implements Expr.ExprVisitor<Object>, Stmt.StmtVisitor<Void> {
+    public void interpret(List<Stmt> program) {
+        for (Stmt stmt : program) {
+            try {
+                execute(stmt);
+            } catch (RuntimeError e) {
+                Lox.runtimeError(e);
+            }
         }
+    }
+
+    private void execute(Stmt stmt) {
+        stmt.accept(this);
+    }
+
+    public Void visitPrint(Stmt.Print stmt) {
+        Object value = evaluate(stmt.expr);
+        System.out.println(asString(value));
+
+        return null;
+    }
+
+    public Void visitExpression(Stmt.Expression stmt) {
+        Object value = evaluate(stmt.expr);
+
+        return null;
     }
 
     private Object evaluate(Expr expr) {
