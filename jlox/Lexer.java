@@ -58,8 +58,12 @@ class Lexer {
                     return new Token(TokenType.COMMA, ",", line, null);
                 case '.':
                     return new Token(TokenType.DOT, ".", line, null);
+                case ':':
+                    return new Token(TokenType.COLON, ":", line, null);
                 case ';':
                     return new Token(TokenType.SEMI, ";", line, null);
+                case '?':
+                    return new Token(TokenType.QUESTION, "?", line, null);
                 case '+':
                     return new Token(TokenType.PLUS, "+", line, null);
                 case '-':
@@ -165,7 +169,8 @@ class Lexer {
             Lox.error(line, "Unterminated string");
             return null;
         }
-        return new Token(TokenType.STRING, source.substring(start, curr++), line, null);
+        String lexeme = source.substring(start, curr++);
+        return new Token(TokenType.STRING, lexeme, line, lexeme);
     }
 
     private Token num() {

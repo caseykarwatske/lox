@@ -10,6 +10,9 @@ import java.util.List;
 
 public class Lox {
     static boolean hadError = false;
+    static boolean hadRuntimeError = false;
+
+    static Interpreter interpreter = new Interpreter();
 
     public static void main(String[] args) throws IOException {
         if (args.length > 1) {
@@ -27,6 +30,8 @@ public class Lox {
         run(new String(bytes, Charset.defaultCharset()));
         if (hadError)
             System.exit(65);
+        if (hadRuntimeError)
+            System.exit(70);
     }
 
     private static void runPrompt() throws IOException {
@@ -35,10 +40,13 @@ public class Lox {
 
         while (true) {
             hadError = false;
+            hadRuntimeError = false;
             System.out.print("$ ");
             String input = inReader.readLine();
             if (input == null)
                 break;
+            if (hadRuntimeError)
+                continue;
             run(input);
         }
     }
@@ -51,9 +59,8 @@ public class Lox {
 
         if (hadError)
             return;
-        
-        AstPrinter printer = new AstPrinter();
-        System.out.println(printer.print(expr));
+
+        interpreter.interpret(expr);
     }
 
     private static void report(int line, String where, String message) {
@@ -67,5 +74,10 @@ public class Lox {
 
     static void error(Token token, String message) {
         report(token.line, token.type == TokenType.EOF ? String.format("at token %s", token.lexeme) : "at EOF", message);
+    }
+
+    static void runtimeError(RuntimeError error) {
+        System.err.printf(String.format("\n[line %d] | %s%n", error.token.line, error.getMessage()));
+        hadRuntimeError = true;
     }
 }
