@@ -4,5 +4,9 @@ return {
   },
   Print = {
     "Expr expr"
+  },
+  Declaration = {
+    "Token name",
+    "Expr value"
   }
 }

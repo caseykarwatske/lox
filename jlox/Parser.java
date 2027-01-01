@@ -21,9 +21,30 @@ class Parser {
         List<Stmt> stmts = new ArrayList<>();
 
         while (peek().type != TokenType.EOF)
-            stmts.add(stmt());
+            stmts.add(declaration());
 
         return stmts; 
+    }
+
+    private Stmt declaration() {
+        if (match(TokenType.VAR))
+            return varDeclaration();
+
+        return stmt();
+    }
+
+    private Stmt varDeclaration() {
+        consume(TokenType.ID, "Identifier expected");
+
+        Token name = previous();
+
+        Expr rhs = null;
+        if (match(TokenType.EQUAL))
+            rhs = expr();
+
+        consume(TokenType.SEMI, "Expected ';' after declaration");
+
+        return new Stmt.Declaration(name, rhs);
     }
 
     private Stmt stmt() {
@@ -45,7 +66,23 @@ class Parser {
     }
 
     private Expr expr() {
-        return equality();
+        return assignment();
+    }
+
+    private Expr assignment() {
+        Expr expr = equality();
+
+        if (match(TokenType.EQUAL)) {
+            Token equals = previous();
+            Expr value = assignment();
+
+            if (expr instanceof Expr.Access)
+                return new Expr.Assignment(((Expr.Access)expr).name, value);
+
+            error(equals, "Invalid assignment");
+        }
+
+        return expr;
     }
 
     private Expr equality() {
@@ -123,6 +160,9 @@ class Parser {
             consume(TokenType.RPAREN, "Expected ')'");
             return new Expr.Grouping(expr);
         }
+
+        if (match(TokenType.ID))
+            return new Expr.Access(previous());
 
         throw error(peek(), "Expected expression");
     }

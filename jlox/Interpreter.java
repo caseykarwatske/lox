@@ -1,6 +1,8 @@
 import java.util.List;
 
 class Interpreter implements Expr.ExprVisitor<Object>, Stmt.StmtVisitor<Void> {
+    private final Environment env = new Environment();
+
     public void interpret(List<Stmt> program) {
         for (Stmt stmt : program) {
             try {
@@ -13,6 +15,16 @@ class Interpreter implements Expr.ExprVisitor<Object>, Stmt.StmtVisitor<Void> {
 
     private void execute(Stmt stmt) {
         stmt.accept(this);
+    }
+
+    public Void visitDeclaration(Stmt.Declaration stmt) {
+        Token name = stmt.name;
+        Object value = null;
+        if (stmt.value != null)
+            value = evaluate(stmt.value);
+        env.define(name.lexeme, value);
+
+        return null;
     }
 
     public Void visitPrint(Stmt.Print stmt) {
@@ -94,6 +106,16 @@ class Interpreter implements Expr.ExprVisitor<Object>, Stmt.StmtVisitor<Void> {
 
     public Object visitLiteral(Expr.Literal expr) {
         return expr.lit;
+    }
+
+    public Object visitAssignment(Expr.Assignment expr) {
+        Object value = evaluate(expr.value);
+        env.assign(expr.name, value);
+        return value;
+    }
+
+    public Object visitAccess(Expr.Access expr) {
+        return env.get(expr.name);
     }
 
     private boolean isTruthy(Object obj) {

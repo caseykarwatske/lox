@@ -1,4 +1,8 @@
 return {
+  Assignment = {
+    "Token name",
+    "Expr value"
+  },
   Binary = {
     "Expr left",
     "Expr right",
@@ -13,5 +17,8 @@ return {
   },
   Literal = {
     "Object lit"
+  },
+  Access = {
+    "Token name"
   }
 }

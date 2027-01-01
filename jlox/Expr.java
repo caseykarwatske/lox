@@ -17,18 +17,6 @@ abstract class Expr {
 		}
 	}
 
-	static class Grouping extends Expr {
-		final Expr expr;
-
-		public Grouping(Expr expr) {
-			this.expr = expr;
-		}
-
-		<T> T accept(ExprVisitor<T> visitor) {
-			return visitor.visitGrouping(this);
-		}
-	}
-
 	static class Literal extends Expr {
 		final Object lit;
 
@@ -38,6 +26,44 @@ abstract class Expr {
 
 		<T> T accept(ExprVisitor<T> visitor) {
 			return visitor.visitLiteral(this);
+		}
+	}
+
+	static class Assignment extends Expr {
+		final Token name;
+		final Expr value;
+
+		public Assignment(Token name, Expr value) {
+			this.name = name;
+			this.value = value;
+		}
+
+		<T> T accept(ExprVisitor<T> visitor) {
+			return visitor.visitAssignment(this);
+		}
+	}
+
+	static class Access extends Expr {
+		final Token name;
+
+		public Access(Token name) {
+			this.name = name;
+		}
+
+		<T> T accept(ExprVisitor<T> visitor) {
+			return visitor.visitAccess(this);
+		}
+	}
+
+	static class Grouping extends Expr {
+		final Expr expr;
+
+		public Grouping(Expr expr) {
+			this.expr = expr;
+		}
+
+		<T> T accept(ExprVisitor<T> visitor) {
+			return visitor.visitGrouping(this);
 		}
 	}
 
@@ -57,8 +83,10 @@ abstract class Expr {
 
 	interface ExprVisitor<T> {
 		T visitBinary(Binary binary);
-		T visitGrouping(Grouping grouping);
 		T visitLiteral(Literal literal);
+		T visitAssignment(Assignment assignment);
+		T visitAccess(Access access);
+		T visitGrouping(Grouping grouping);
 		T visitUnary(Unary unary);
 	}
 }

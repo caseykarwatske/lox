@@ -1,15 +1,17 @@
 abstract class Stmt {
 	abstract <T> T accept(StmtVisitor<T> visitor);
 
-	static class Print extends Stmt {
-		final Expr expr;
+	static class Declaration extends Stmt {
+		final Token name;
+		final Expr value;
 
-		public Print(Expr expr) {
-			this.expr = expr;
+		public Declaration(Token name, Expr value) {
+			this.name = name;
+			this.value = value;
 		}
 
 		<T> T accept(StmtVisitor<T> visitor) {
-			return visitor.visitPrint(this);
+			return visitor.visitDeclaration(this);
 		}
 	}
 
@@ -25,8 +27,21 @@ abstract class Stmt {
 		}
 	}
 
+	static class Print extends Stmt {
+		final Expr expr;
+
+		public Print(Expr expr) {
+			this.expr = expr;
+		}
+
+		<T> T accept(StmtVisitor<T> visitor) {
+			return visitor.visitPrint(this);
+		}
+	}
+
 	interface StmtVisitor<T> {
-		T visitPrint(Print print);
+		T visitDeclaration(Declaration declaration);
 		T visitExpression(Expression expression);
+		T visitPrint(Print print);
 	}
 }
